@@ -14,6 +14,10 @@ class ProductDetailsModel {
   String? storeName;
   String? storeImageUrl;
   String? storeDeliveryFee;
+  double? storeLatitude;
+  double? storeLongitude;
+  double freeDeliveryDistanceKm = 0;
+  double extraFeePerKm = 0;
   String? deliveryTime;
   List<String> categoryTree = [];
 
@@ -30,6 +34,10 @@ class ProductDetailsModel {
     this.storeName,
     this.storeImageUrl,
     this.storeDeliveryFee,
+    this.storeLatitude,
+    this.storeLongitude,
+    this.freeDeliveryDistanceKm = 0,
+    this.extraFeePerKm = 0,
     this.deliveryTime,
   });
 
@@ -80,9 +88,29 @@ class ProductDetailsModel {
             json['store_logo_url'] ??
             json['storeLogoUrl'])
         ?.toString());
+    final store = json['store'];
+    final storeMap = store is Map<String, dynamic>
+        ? store
+        : store is Map
+        ? Map<String, dynamic>.from(store)
+        : <String, dynamic>{};
     storeDeliveryFee =
-        (json['store_delivery_fee'] ?? json['delivery_fee'] ?? json['storeDeliveryFee'])
+        (json['store_delivery_fee'] ??
+                json['delivery_fee'] ??
+                json['storeDeliveryFee'] ??
+                storeMap['delivery_fee'])
             ?.toString();
+    storeLatitude = _toDouble(json['latitude'] ?? storeMap['latitude']);
+    storeLongitude = _toDouble(json['longitude'] ?? storeMap['longitude']);
+    freeDeliveryDistanceKm =
+        _toDouble(
+          json['free_delivery_distance_km'] ??
+              storeMap['free_delivery_distance_km'],
+        ) ??
+        0;
+    extraFeePerKm =
+        _toDouble(json['extra_fee_per_km'] ?? storeMap['extra_fee_per_km']) ??
+        0;
     deliveryTime = json['delivery_time']?.toString();
     categoryTree = _toStringList(json['category_tree']);
 

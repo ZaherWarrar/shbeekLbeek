@@ -49,6 +49,7 @@ class OrderController extends GetxController {
     update();
 
     try {
+      await cartController.refreshDrivingFees();
       final orderDataMap = buildOrderPayload(
         cart: cartController,
         notes: notes,

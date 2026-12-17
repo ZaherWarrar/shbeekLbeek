@@ -44,8 +44,8 @@ Future<void> _startPlatformServices() async {
   }
 
   try {
-    await NotificationApi().init().timeout(const Duration(seconds: 8));
-    NotificationApi.syncDeviceToken();
+    await NotificationApi().init();
+    await NotificationApi.syncDeviceToken();
   } catch (e) {
     debugPrint('Notification init skipped: $e');
   }

@@ -23,6 +23,7 @@ class ExternalDeliveryForm extends StatelessWidget {
                 isLoading: controller.isLoadingRoute.value,
                 distanceKm: controller.routeDistanceKm.value,
                 durationMin: controller.routeDurationMin.value,
+                deliveryFee: controller.deliveryFee.value,
               ),
             if (controller.isLoadingRoute.value || controller.hasRoute)
               const SizedBox(height: 16),
@@ -66,11 +67,13 @@ class _RouteInfoBar extends StatelessWidget {
     required this.isLoading,
     required this.distanceKm,
     required this.durationMin,
+    required this.deliveryFee,
   });
 
   final bool isLoading;
   final double distanceKm;
   final double durationMin;
+  final double deliveryFee;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +124,17 @@ class _RouteInfoBar extends StatelessWidget {
                   label: durationMin > 0
                       ? '${durationMin.toStringAsFixed(0)} دقيقة'
                       : 'غير متاح',
+                ),
+                Container(
+                  width: 1,
+                  height: 24,
+                  color: Colors.grey.shade300,
+                ),
+                _InfoChip(
+                  icon: Icons.payments_outlined,
+                  label: deliveryFee > 0
+                      ? '${deliveryFee.toStringAsFixed(0)} ليرة'
+                      : 'مجاني',
                 ),
               ],
             ),

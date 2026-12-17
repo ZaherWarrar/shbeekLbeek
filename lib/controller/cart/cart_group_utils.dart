@@ -5,6 +5,7 @@ class CartShopGroup {
     required this.shopName,
     required this.items,
     this.deliveryFee,
+    this.distanceKm,
   });
 
   final String shopKey;
@@ -12,6 +13,7 @@ class CartShopGroup {
   final String shopName;
   final List<Map<String, dynamic>> items;
   final String? deliveryFee;
+  final double? distanceKm;
 }
 
 /// يفرّز عناصر السلة حسب المتجر مع الحفاظ على ترتيب الإضافة.
@@ -33,6 +35,7 @@ List<CartShopGroup> groupCartItemsByShop(List<Map<String, dynamic>> cartItems) {
         shopId: shopId is int ? shopId : int.tryParse('$shopId'),
         shopName: shopName?.isNotEmpty == true ? shopName! : 'متجر',
         deliveryFee: item['deliveryFee']?.toString(),
+        distanceKm: _readDistance(item['distanceKm']),
         items: [item],
       );
     } else {
@@ -42,10 +45,16 @@ List<CartShopGroup> groupCartItemsByShop(List<Map<String, dynamic>> cartItems) {
         shopId: existing.shopId,
         shopName: existing.shopName,
         deliveryFee: existing.deliveryFee,
+        distanceKm: existing.distanceKm,
         items: [...existing.items, item],
       );
     }
   }
 
   return order.map((key) => groups[key]!).toList();
+}
+
+double? _readDistance(dynamic value) {
+  if (value is num) return value.toDouble();
+  return double.tryParse(value?.toString() ?? '');
 }

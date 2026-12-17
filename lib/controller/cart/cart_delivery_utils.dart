@@ -1,3 +1,6 @@
+import 'package:app/core/function/delivery_distance_fee.dart';
+import 'package:app/data/datasource/remot/routing_data.dart';
+
 double? parseDeliveryFee(dynamic raw) {
   if (raw == null) return null;
   if (raw is num) return raw.toDouble();
@@ -23,6 +26,72 @@ double deriveDeliveryFeeFromCart(List<Map<String, dynamic>> cartItems) {
   }
 
   return feeByShop.values.fold(0.0, (sum, fee) => sum + fee);
+}
+
+/// مسافة القيادة على الطرق لكل متجر، ثم الأجرة حسبها.
+Future<void> applyDistanceFees(
+  List<Map<String, dynamic>> cartItems, {
+  required double? customerLat,
+  required double? customerLng,
+  RoutingData? routing,
+}) async {
+  final roadKm = await _roadKilometers(
+    cartItems,
+    customerLat: customerLat,
+    customerLng: customerLng,
+    routing: routing ?? RoutingData(),
+  );
+  for (final item in cartItems) {
+    final base =
+        parseDeliveryFee(item['baseDeliveryFee'] ?? item['deliveryFee']) ?? 0;
+    item['baseDeliveryFee'] ??= base;
+    final quote = quoteDeliveryFee(
+      baseFee: base,
+      freeDistanceKm: readDouble(item['freeDeliveryDistanceKm']) ?? 0,
+      extraFeePerKm: readDouble(item['extraFeePerKm']) ?? 0,
+      roadDistanceKm: roadKm['${item['shopId']}'],
+    );
+    item['deliveryFee'] = quote.fee;
+    item['distanceKm'] = quote.distanceKm;
+  }
+}
+
+Future<Map<String, double?>> _roadKilometers(
+  List<Map<String, dynamic>> cartItems, {
+  required double? customerLat,
+  required double? customerLng,
+  required RoutingData routing,
+}) async {
+  final result = <String, double?>{};
+  final jobs = <Future<void>>[];
+  for (final item in cartItems) {
+    final key = '${item['shopId']}';
+    if (result.containsKey(key)) continue;
+    result[key] = null;
+    final storeLat = readDouble(item['storeLat']);
+    final storeLng = readDouble(item['storeLng']);
+    if (!_isPoint(storeLat, storeLng) || !_isPoint(customerLat, customerLng)) {
+      continue;
+    }
+    jobs.add(() async {
+      final route = await routing.getRoute(
+        fromLat: customerLat!,
+        fromLng: customerLng!,
+        toLat: storeLat!,
+        toLng: storeLng!,
+      );
+      if (route == null) return;
+      result[key] = double.parse(route.distanceKm.toStringAsFixed(2));
+    }());
+  }
+  await Future.wait(jobs);
+  return result;
+}
+
+bool _isPoint(double? lat, double? lng) {
+  if (lat == null || lng == null) return false;
+  if (lat == 0 && lng == 0) return false;
+  return lat.abs() <= 90 && lng.abs() <= 180;
 }
 
 double calculateSubtotal(List<Map<String, dynamic>> cartItems) {

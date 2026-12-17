@@ -41,5 +41,23 @@ Map<String, dynamic> buildOrderPayload({
     payload['apply_coupon'] = discountCode;
   }
 
+  payload['store_distances'] = _storeDistances(cart);
   return payload;
+}
+
+List<Map<String, dynamic>> _storeDistances(CartController cart) {
+  final seen = <int>{};
+  final distances = <Map<String, dynamic>>[];
+  for (final item in cart.cartItems) {
+    final shopId = item['shopId'];
+    final id = shopId is int ? shopId : int.tryParse('$shopId');
+    if (id == null || id <= 0 || !seen.add(id)) continue;
+    final raw = item['distanceKm'];
+    final km = raw is num ? raw.toDouble() : double.tryParse('$raw') ?? 0;
+    distances.add({
+      'store_id': id,
+      'distance_km': double.parse(km.toStringAsFixed(2)),
+    });
+  }
+  return distances;
 }

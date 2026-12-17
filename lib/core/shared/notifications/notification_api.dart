@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:app/controller/notifications/notifications_controller.dart';
 import 'package:app/core/class/crud.dart';
+import 'package:app/core/class/statusrequest.dart';
 import 'package:app/core/function/auth_headers.dart';
 import 'package:app/core/services/session_service.dart';
 import 'package:app/core/shared/notifications/notification_inbox.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 
 /// لازم يكون Top-Level حتى يشتغل والإشعار بالتطبيق مغلق.
+@pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -205,7 +207,12 @@ class NotificationApi {
       );
       logFcmToken(token);
       if (token == null || token.isEmpty) return;
-      await NotificationsData(Get.find<Crud>()).registerDeviceToken(token);
+      final result = await NotificationsData(
+        Get.find<Crud>(),
+      ).registerDeviceToken(token);
+      if (result is StatusRequest) {
+        debugPrint('FCM token registration failed: ${result.name}');
+      }
     } catch (e) {
       debugPrint('⚠️ FCM token sync failed: $e');
     }

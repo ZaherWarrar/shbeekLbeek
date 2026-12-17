@@ -1,4 +1,6 @@
+import 'package:app/controller/settings/app_settings_controller.dart';
 import 'package:app/controller/wallet/wallet_payment_mixin.dart';
+import 'package:app/core/function/delivery_distance_fee.dart';
 import 'package:app/controller/profile/account_controller.dart';
 import 'package:app/core/class/crud.dart';
 import 'package:app/core/constant/google_maps_config.dart';
@@ -6,6 +8,7 @@ import 'package:app/core/class/statusrequest.dart';
 import 'package:app/core/constant/routes/app_routes.dart';
 import 'package:app/core/function/handling_data.dart';
 import 'package:app/core/services/session_service.dart';
+import 'package:app/data/datasource/model/app_settings_model.dart';
 import 'package:app/data/datasource/remot/external_orders_data.dart';
 import 'package:app/data/datasource/remot/routing_data.dart';
 import 'package:app/view/external_delivery/widgets/external_delivery_success_dialog.dart';
@@ -42,6 +45,7 @@ class ExternalDeliveryController extends GetxController
   final routePoints = <LatLng>[].obs;
   final routeDistanceKm = 0.0.obs;
   final routeDurationMin = 0.0.obs;
+  final deliveryFee = 0.0.obs;
   final isLoadingRoute = false.obs;
 
   final fromPlaceLabel = ''.obs;
@@ -59,6 +63,33 @@ class ExternalDeliveryController extends GetxController
   bool get hasFromPoint => fromLat.value != 0.0 && fromLng.value != 0.0;
   bool get hasToPoint => toLat.value != 0.0 && toLng.value != 0.0;
   bool get hasRoute => routePoints.isNotEmpty;
+
+  @override
+  void onInit() {
+    super.onInit();
+    centerMapOnUserLocation();
+    fetchWalletBalance();
+    if (!Get.isRegistered<AppSettingsController>()) return;
+    Get.find<AppSettingsController>().loadSettings().then((_) {
+      if (!isClosed) _updateDeliveryFee();
+    });
+  }
+
+  void _updateDeliveryFee() {
+    final settings = Get.isRegistered<AppSettingsController>()
+        ? Get.find<AppSettingsController>().settings
+        : const AppSettingsModel();
+    final base = settings.baseDeliveryFee > 0
+        ? settings.baseDeliveryFee
+        : settings.deliveryCost.toDouble();
+    final distance = routeDistanceKm.value > 0 ? routeDistanceKm.value : null;
+    deliveryFee.value = quoteDeliveryFee(
+      baseFee: base,
+      freeDistanceKm: settings.freeDeliveryDistanceKm,
+      extraFeePerKm: settings.extraFeePerKm,
+      roadDistanceKm: distance,
+    ).fee;
+  }
 
   double? get searchOriginLat {
     if (pickMode.value == PickMode.to && hasFromPoint) return fromLat.value;
@@ -86,13 +117,6 @@ class ExternalDeliveryController extends GetxController
       return hasFromPoint ? fromLng.value : mapCenterLng.value;
     }
     return hasToPoint ? toLng.value : mapCenterLng.value;
-  }
-
-  @override
-  void onInit() {
-    super.onInit();
-    centerMapOnUserLocation();
-    fetchWalletBalance();
   }
 
   Future<void> centerMapOnUserLocation() async {
@@ -154,6 +178,7 @@ class ExternalDeliveryController extends GetxController
       routePoints.clear();
       routeDistanceKm.value = 0.0;
       routeDurationMin.value = 0.0;
+      deliveryFee.value = 0;
       return;
     }
 
@@ -172,6 +197,7 @@ class ExternalDeliveryController extends GetxController
         );
         routeDistanceKm.value = result.distanceKm;
         routeDurationMin.value = result.durationMinutes;
+        _updateDeliveryFee();
       } else {
         routePoints.assignAll([
           LatLng(fromLat.value, fromLng.value),
@@ -179,6 +205,7 @@ class ExternalDeliveryController extends GetxController
         ]);
         routeDistanceKm.value = 0.0;
         routeDurationMin.value = 0.0;
+        _updateDeliveryFee();
       }
     } finally {
       isLoadingRoute.value = false;
@@ -294,6 +321,7 @@ class ExternalDeliveryController extends GetxController
     routePoints.clear();
     routeDistanceKm.value = 0.0;
     routeDurationMin.value = 0.0;
+    deliveryFee.value = 0;
     fromPlaceLabel.value = '';
     toPlaceLabel.value = '';
     pickMode.value = PickMode.from;

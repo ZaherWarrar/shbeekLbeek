@@ -3,7 +3,6 @@ import 'package:app/core/class/statusrequest.dart';
 import 'package:app/core/function/auth_headers.dart';
 import 'package:app/data/datasource/model/notification_model.dart';
 import 'package:app/link_api.dart';
-import 'package:flutter/foundation.dart';
 
 class NotificationsData {
   NotificationsData(this.crud);
@@ -21,28 +20,24 @@ class NotificationsData {
       headers: AuthHeaders.build(),
     );
 
-    return response.fold(
-      (status) => status,
-      (data) {
-        if (data is! Map<String, dynamic>) {
-          return StatusRequest.failure;
-        }
-        final rawList = data['notifications'];
-        if (rawList is! List) {
-          return StatusRequest.failure;
-        }
+    return response.fold((status) => status, (data) {
+      if (data is! Map<String, dynamic>) {
+        return StatusRequest.failure;
+      }
+      final rawList = data['notifications'];
+      if (rawList is! List) {
+        return StatusRequest.failure;
+      }
 
-        return rawList
-            .whereType<Map>()
-            .map(
-              (item) => NotificationModel.fromApiJson(
-                Map<String, dynamic>.from(item),
-              ),
-            )
-            .where((n) => n.id.isNotEmpty)
-            .toList();
-      },
-    );
+      return rawList
+          .whereType<Map>()
+          .map(
+            (item) =>
+                NotificationModel.fromApiJson(Map<String, dynamic>.from(item)),
+          )
+          .where((n) => n.id.isNotEmpty)
+          .toList();
+    });
   }
 
   Future<Object> markAsRead(String id) async {
@@ -91,14 +86,9 @@ class NotificationsData {
       return StatusRequest.unauthorized;
     }
 
-    final response = await crud.postData(
-      ApiLinks.deviceTokens,
-      {
-        'fcm_token': fcmToken,
-        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-      },
-      headers: AuthHeaders.build(),
-    );
+    final response = await crud.postData(ApiLinks.userFcmToken, {
+      'fcm_token': fcmToken,
+    }, headers: AuthHeaders.build());
 
     return response.fold((status) => status, (data) => data);
   }
@@ -108,11 +98,9 @@ class NotificationsData {
       return StatusRequest.unauthorized;
     }
 
-    final response = await crud.postData(
-      '${ApiLinks.deviceTokens}/remove',
-      {'fcm_token': fcmToken},
-      headers: AuthHeaders.build(),
-    );
+    final response = await crud.postData('${ApiLinks.deviceTokens}/remove', {
+      'fcm_token': fcmToken,
+    }, headers: AuthHeaders.build());
 
     return response.fold((status) => status, (data) => data);
   }

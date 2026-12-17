@@ -62,6 +62,7 @@ class CartController extends GetxController with WalletPaymentMixin {
   void selectCheckoutAddress(String id) {
     selectedAddressId = id;
     update();
+    _refreshDeliveryFee();
   }
 
   @override
@@ -78,7 +79,7 @@ class CartController extends GetxController with WalletPaymentMixin {
 
   void _loadCart() {
     cartItems = _prefs.getCart();
-    deliveryFee = deriveDeliveryFeeFromCart(cartItems);
+    _refreshDeliveryFee();
     coupon.restoreFromPrefs(_prefs.getDiscountCode());
     notes = _prefs.getNotes();
     if (notes != null) notesController.text = notes!;
@@ -163,6 +164,11 @@ class CartController extends GetxController with WalletPaymentMixin {
         'categoryId': shop.categoryId,
         'shopName': shop.name ?? '',
         'deliveryFee': shop.deliveryFee,
+        'baseDeliveryFee': shop.deliveryFee,
+        'freeDeliveryDistanceKm': shop.freeDeliveryDistanceKm,
+        'extraFeePerKm': shop.extraFeePerKm,
+        'storeLat': shop.latitude,
+        'storeLng': shop.longitude,
         'variationName': variationName,
         'itemNotes': itemNotes,
         'productName': product.name ?? '',
@@ -258,10 +264,27 @@ class CartController extends GetxController with WalletPaymentMixin {
         (cartItems[index]['quantity'] as int);
   }
 
-  void _afterCartMutation() {
+  int _feeTicket = 0;
+
+  Future<void> refreshDrivingFees() => _refreshDeliveryFee();
+
+  Future<void> _refreshDeliveryFee() async {
+    final ticket = ++_feeTicket;
+    final address = checkoutAddress;
+    await applyDistanceFees(
+      cartItems,
+      customerLat: address?.lat,
+      customerLng: address?.lng,
+    );
+    if (ticket != _feeTicket) return;
     deliveryFee = deriveDeliveryFeeFromCart(cartItems);
+    update();
+  }
+
+  void _afterCartMutation() {
     _saveCart();
     update();
+    _refreshDeliveryFee();
   }
 
   double get subtotal => calculateSubtotal(cartItems);

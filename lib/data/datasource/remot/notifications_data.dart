@@ -20,28 +20,24 @@ class NotificationsData {
       headers: AuthHeaders.build(),
     );
 
-    return response.fold(
-      (status) => status,
-      (data) {
-        if (data is! Map<String, dynamic>) {
-          return StatusRequest.failure;
-        }
-        final rawList = data['notifications'];
-        if (rawList is! List) {
-          return StatusRequest.failure;
-        }
+    return response.fold((status) => status, (data) {
+      if (data is! Map<String, dynamic>) {
+        return StatusRequest.failure;
+      }
+      final rawList = data['notifications'];
+      if (rawList is! List) {
+        return StatusRequest.failure;
+      }
 
-        return rawList
-            .whereType<Map>()
-            .map(
-              (item) => NotificationModel.fromApiJson(
-                Map<String, dynamic>.from(item),
-              ),
-            )
-            .where((n) => n.id.isNotEmpty)
-            .toList();
-      },
-    );
+      return rawList
+          .whereType<Map>()
+          .map(
+            (item) =>
+                NotificationModel.fromApiJson(Map<String, dynamic>.from(item)),
+          )
+          .where((n) => n.id.isNotEmpty)
+          .toList();
+    });
   }
 
   Future<Object> markAsRead(String id) async {
@@ -90,11 +86,17 @@ class NotificationsData {
       return StatusRequest.unauthorized;
     }
 
+<<<<<<< HEAD
     final response = await crud.postData(
       ApiLinks.fcmToken,
       {'fcm_token': fcmToken},
       headers: AuthHeaders.build(),
     );
+=======
+    final response = await crud.postData(ApiLinks.userFcmToken, {
+      'fcm_token': fcmToken,
+    }, headers: AuthHeaders.build());
+>>>>>>> 75ffa7f7cdaaf16713688173c2043e814eb7bb48
 
     return response.fold((status) => status, (data) => data);
   }
@@ -104,7 +106,15 @@ class NotificationsData {
       return StatusRequest.unauthorized;
     }
 
+<<<<<<< HEAD
     // العقد الحالي يحفظ رمزاً واحداً على المستخدم ولا يعرّف مسار حذف.
     return StatusRequest.success;
+=======
+    final response = await crud.postData('${ApiLinks.deviceTokens}/remove', {
+      'fcm_token': fcmToken,
+    }, headers: AuthHeaders.build());
+
+    return response.fold((status) => status, (data) => data);
+>>>>>>> 75ffa7f7cdaaf16713688173c2043e814eb7bb48
   }
 }

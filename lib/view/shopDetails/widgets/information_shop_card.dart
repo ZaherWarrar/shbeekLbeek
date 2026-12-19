@@ -20,6 +20,8 @@ class InformationShopCard extends StatelessWidget {
         final imageUrl = store?.imageUrl ?? summary?.imageUrl ?? '';
         final rating = store?.rating ?? summary?.rating ?? 0;
         final deliveryFee = store?.deliveryFee ?? summary?.deliveryFee;
+        final freeKm = store?.freeDeliveryDistanceKm ?? summary?.freeDeliveryDistanceKm ?? 0;
+        final extraPerKm = store?.extraFeePerKm ?? summary?.extraFeePerKm ?? 0;
 
         return Container(
           height: 180,
@@ -155,11 +157,13 @@ class InformationShopCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      deliveryFee != null
-                          ? "رسوم التوصيل: $deliveryFee ليرة"
-                          : "التوصيل خلال 25-35 دقيقة",
-                      style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                    Expanded(
+                      child: Text(
+                        _deliveryLabel(deliveryFee, freeKm, extraPerKm),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                      ),
                     ),
                   ],
                 ),
@@ -173,4 +177,15 @@ class InformationShopCard extends StatelessWidget {
       },
     );
   }
+}
+
+String _deliveryLabel(String? fee, double freeKm, double extraPerKm) {
+  final base = fee == null
+      ? 'التوصيل خلال 25-35 دقيقة'
+      : 'رسوم التوصيل: $fee ليرة';
+  if (extraPerKm <= 0) return base;
+  final limit = freeKm == freeKm.roundToDouble()
+      ? freeKm.toStringAsFixed(0)
+      : freeKm.toStringAsFixed(1);
+  return '$base، ثم ${extraPerKm.toStringAsFixed(0)} لكل كم بعد $limit كم';
 }

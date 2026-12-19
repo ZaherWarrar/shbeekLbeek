@@ -276,7 +276,24 @@ class NotificationApi {
       } catch (e) {
         debugPrint('⚠️ FCM token sync failed: $e');
       }
+<<<<<<< HEAD
       await Future<void>.delayed(Duration(seconds: attempt * 2));
+=======
+      if (!AuthHeaders.hasToken) return;
+      final token = await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 8),
+      );
+      logFcmToken(token);
+      if (token == null || token.isEmpty) return;
+      final result = await NotificationsData(
+        Get.find<Crud>(),
+      ).registerDeviceToken(token);
+      if (result is StatusRequest) {
+        debugPrint('FCM token registration failed: ${result.name}');
+      }
+    } catch (e) {
+      debugPrint('⚠️ FCM token sync failed: $e');
+>>>>>>> 75ffa7f7cdaaf16713688173c2043e814eb7bb48
     }
   }
 

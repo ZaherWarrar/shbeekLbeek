@@ -70,6 +70,11 @@ class OrderController extends GetxController {
     update();
 
     try {
+      await cartController.refreshDrivingFees();
+      final orderDataMap = buildOrderPayload(
+        cart: cartController,
+        notes: notes,
+      );
       final response = await orderData.createOrderData(orderDataMap);
       if (isClosed) return;
       orderState = handlingData(response);

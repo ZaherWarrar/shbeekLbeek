@@ -7,6 +7,10 @@ class ItemModel {
   String? imageUrl;
   String? deliveryFee;
   String? minOrder;
+  double? latitude;
+  double? longitude;
+  double freeDeliveryDistanceKm = 0;
+  double extraFeePerKm = 0;
   String? categoryName;
   double? rating;
   int? productsCount;
@@ -18,6 +22,10 @@ class ItemModel {
     this.imageUrl,
     this.deliveryFee,
     this.minOrder,
+    this.latitude,
+    this.longitude,
+    this.freeDeliveryDistanceKm = 0,
+    this.extraFeePerKm = 0,
     this.categoryName,
     this.rating,
     this.productsCount,
@@ -43,6 +51,10 @@ class ItemModel {
     imageUrl = resolveMediaUrl(json['image_url']?.toString());
     deliveryFee = json['delivery_fee']?.toString();
     minOrder = json['min_order']?.toString();
+    latitude = _toDouble(json['latitude']);
+    longitude = _toDouble(json['longitude']);
+    freeDeliveryDistanceKm = _toDouble(json['free_delivery_distance_km']) ?? 0;
+    extraFeePerKm = _toDouble(json['extra_fee_per_km']) ?? 0;
     categoryName = json['category_name']?.toString();
     rating = _toDouble(json['rating']);
     productsCount = _toInt(json['products_count']);

@@ -34,6 +34,10 @@ void addProductToCart({
     name: effectiveStoreName ?? 'متجر',
     imageUrl: effectiveStoreImage,
     deliveryFee: effectiveStoreDeliveryFee,
+    latitude: product.storeLatitude,
+    longitude: product.storeLongitude,
+    freeDeliveryDistanceKm: product.freeDeliveryDistanceKm,
+    extraFeePerKm: product.extraFeePerKm,
   );
   final cartProduct = Products(
     id: product.id,

@@ -28,7 +28,12 @@ class ApiLinks {
   static const String storeReviews = '$baseUrl/reviews';
   static const String userBalance = '$baseUrl/user/balance';
   static const String notifications = '$baseUrl/notifications';
+<<<<<<< HEAD
   static const String fcmToken = '$baseUrl/user/fcm-token';
+=======
+  static const String userFcmToken = '$baseUrl/user/fcm-token';
+  static const String deviceTokens = '$baseUrl/device-tokens';
+>>>>>>> 75ffa7f7cdaaf16713688173c2043e814eb7bb48
   static const String externalOrders = '$baseUrl/external-orders';
   static const String settings = '$baseUrl/settings';
 }

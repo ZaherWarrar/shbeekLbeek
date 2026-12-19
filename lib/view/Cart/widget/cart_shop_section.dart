@@ -16,7 +16,9 @@ class CartShopSection extends StatelessWidget {
   String _deliveryFeeLabel() {
     final fee = parseDeliveryFee(group.deliveryFee) ?? 0;
     if (fee <= 0) return 'توصيل مجاني';
-    return '${fee.toStringAsFixed(0)} ليرة';
+    final km = group.distanceKm;
+    final distance = km == null ? '' : ' · ${km.toStringAsFixed(1)} كم';
+    return '${fee.toStringAsFixed(0)} ليرة$distance';
   }
 
   @override

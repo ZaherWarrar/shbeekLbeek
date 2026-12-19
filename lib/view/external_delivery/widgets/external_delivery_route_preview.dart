@@ -180,7 +180,10 @@ class _ExternalDeliveryRoutePreviewState
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: GoogleMap(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GoogleMap(
             initialCameraPosition: CameraPosition(
               target: _initialCenter(),
               zoom: 14,
@@ -195,6 +198,9 @@ class _ExternalDeliveryRoutePreviewState
             zoomGesturesEnabled: true,
             rotateGesturesEnabled: false,
             tiltGesturesEnabled: false,
+                ),
+              ),
+            ],
           ),
         ),
       );

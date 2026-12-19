@@ -15,6 +15,7 @@ import 'package:app/view/splash/startup_splash.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding.instance.addObserver(_DeviceTokenSyncObserver());
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   try {
     await NotificationApi.ensureAndroidChannel();
@@ -55,6 +56,15 @@ Future<void> _startPlatformServices() async {
     unawaited(NotificationApi.syncDeviceToken());
   } catch (e) {
     debugPrint('Notification init skipped: $e');
+  }
+}
+
+class _DeviceTokenSyncObserver extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(NotificationApi.syncDeviceToken());
+    }
   }
 }
 

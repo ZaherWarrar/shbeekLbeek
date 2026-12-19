@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:app/controller/notifications/notifications_controller.dart';
 import 'package:app/core/class/crud.dart';
+import 'package:app/core/class/statusrequest.dart';
 import 'package:app/core/function/auth_headers.dart';
 import 'package:app/core/services/session_service.dart';
 import 'package:app/core/shared/notifications/notification_inbox.dart';
@@ -251,19 +252,31 @@ class NotificationApi {
   }
 
   static Future<void> syncDeviceToken() async {
-    try {
-      if (!Get.isRegistered<SessionService>() || !Get.isRegistered<Crud>()) {
-        return;
+    if (!Get.isRegistered<SessionService>() || !Get.isRegistered<Crud>()) {
+      return;
+    }
+    if (!AuthHeaders.hasToken) return;
+
+    for (var attempt = 1; attempt <= 3; attempt++) {
+      try {
+        final token = await FirebaseMessaging.instance.getToken().timeout(
+          const Duration(seconds: 20),
+        );
+        logFcmToken(token);
+        if (token == null || token.isEmpty) {
+          await Future<void>.delayed(Duration(seconds: attempt * 2));
+          continue;
+        }
+        final result = await NotificationsData(
+          Get.find<Crud>(),
+        ).registerDeviceToken(token);
+        if (result is! StatusRequest) return;
+        if (result == StatusRequest.unauthorized) return;
+        debugPrint('⚠️ FCM token sync rejected: $result');
+      } catch (e) {
+        debugPrint('⚠️ FCM token sync failed: $e');
       }
-      if (!AuthHeaders.hasToken) return;
-      final token = await FirebaseMessaging.instance.getToken().timeout(
-        const Duration(seconds: 8),
-      );
-      logFcmToken(token);
-      if (token == null || token.isEmpty) return;
-      await NotificationsData(Get.find<Crud>()).registerDeviceToken(token);
-    } catch (e) {
-      debugPrint('⚠️ FCM token sync failed: $e');
+      await Future<void>.delayed(Duration(seconds: attempt * 2));
     }
   }
 
